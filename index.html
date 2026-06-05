@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>京东水晶文玩供应商与服务商匹配系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-active { border-bottom: 3px solid #c81623; color: #c81623; font-weight: 600; }
+        .tab-inactive { border-bottom: 3px solid transparent; color: #666; }
+        .tab-inactive:hover { color: #333; }
+        .category-active { background: #c81623; color: white; }
+        .category-inactive { background: #f5f5f5; color: #333; }
+        .category-inactive:hover { background: #e8e8e8; }
+        .province-active { background: #c81623; color: white; }
+        .province-inactive { background: #f5f5f5; color: #333; }
+        .province-inactive:hover { background: #e8e8e8; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 右上角Logo -->
+    <div class="fixed top-4 right-6 z-50">
+        <span class="text-[#c81623] font-bold text-lg">京东水晶文玩</span>
+    </div>
+
+    <!-- 主容器 -->
+    <div id="app" class="max-w-7xl mx-auto px-4 py-8">
+        <!-- 主页 -->
+        <div id="home-page" class="text-center pt-20">
+            <h1 class="text-4xl font-bold text-gray-800 mb-16">京东水晶文玩供应商与服务商匹配系统</h1>
+            
+            <div class="flex justify-center gap-8 mb-12">
+                <button onclick="showPage('service')" class="group relative px-12 py-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-transparent hover:border-[#c81623]">
+                    <div class="text-2xl font-bold text-gray-800 group-hover:text-[#c81623] mb-2">去找服务商</div>
+                    <div class="text-sm text-gray-500">有货源，找运营</div>
+                </button>
+                <button onclick="showPage('supplier')" class="group relative px-12 py-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-transparent hover:border-[#c81623]">
+                    <div class="text-2xl font-bold text-gray-800 group-hover:text-[#c81623] mb-2">去找供应商</div>
+                    <div class="text-sm text-gray-500">有运营，找货源</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 供应商页面 -->
+        <div id="supplier-page" class="hidden">
+            <div class="flex items-center mb-8">
+                <button onclick="showPage('home')" class="text-gray-500 hover:text-[#c81623] mr-4">← 返回首页</button>
+                <h2 class="text-2xl font-bold">去找供应商</h2>
+            </div>
+            
+            <!-- 品类Tab -->
+            <div class="flex flex-wrap gap-2 mb-6" id="category-tabs"></div>
+            
+            <!-- 供应商列表 -->
+            <div id="supplier-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- 服务商页面 -->
+        <div id="service-page" class="hidden">
+            <div class="flex items-center mb-8">
+                <button onclick="showPage('home')" class="text-gray-500 hover:text-[#c81623] mr-4">← 返回首页</button>
+                <h2 class="text-2xl font-bold">去找服务商</h2>
+            </div>
+            
+            <!-- 省份Tab -->
+            <div class="flex flex-wrap gap-2 mb-6" id="province-tabs"></div>
+            
+            <!-- 服务商列表 -->
+            <div id="service-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+    </div>
+
+    <script>
+        const categories = ['朱砂','水晶','沉香','绿松石','合香珠','猴头','唐卡','翡翠','老山檀','南红及玛瑙','菩提','非洲翠','和田玉','蜜蜡','彩宝包装及配件'];
+        const provinces = ['北京','天津','河北','山西','内蒙古','辽宁','吉林','黑龙江','上海','江苏','浙江','安徽','福建','江西','山东','河南','湖北','湖南','广东','广西','海南','重庆','四川','贵州','云南','西藏','陕西','甘肃','青海','宁夏','新疆','台湾','香港','澳门'];
+        
+        let currentCategory = categories[0];
+        let currentProvince = provinces[0];
+        
+        function showPage(page) {
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('supplier-page').classList.add('hidden');
+            document.getElementById('service-page').classList.add('hidden');
+            document.getElementById(page + '-page').classList.remove('hidden');
+            
+            if (page === 'supplier') { renderCategoryTabs(); renderSuppliers(); }
+            else if (page === 'service') { renderProvinceTabs(); renderServices(); }
+        }
+        
+        function renderCategoryTabs() {
+            document.getElementById('category-tabs').innerHTML = categories.map(cat => 
+                `<button onclick="selectCategory('${cat}')" class="px-4 py-2 rounded-lg text-sm transition-all ${cat === currentCategory ? 'category-active' : 'category-inactive'}">${cat}</button>`
+            ).join('');
+        }
+        
+        function renderProvinceTabs() {
+            document.getElementById('province-tabs').innerHTML = provinces.map(prov => 
+                `<button onclick="selectProvince('${prov}')" class="px-3 py-2 rounded-lg text-sm transition-all ${prov === currentProvince ? 'province-active' : 'province-inactive'}">${prov}</button>`
+            ).join('');
+        }
+        
+        function selectCategory(cat) { currentCategory = cat; renderCategoryTabs(); renderSuppliers(); }
+        function selectProvince(prov) { currentProvince = prov; renderProvinceTabs(); renderServices(); }
+        
+        const supplierData = {
+            '朱砂': [
+                { name: '朱砂陈列馆', contact: '张秀 180***4777', mainBusiness: '朱砂全品类，包含手串、摆件、吊坠、字画；铺品较全，样式多样', detail: '公司旗下的朱砂陈列馆于2015年开馆，位于铜仁万山朱砂产业园，其总面积3000平方，馆内朱砂藏品300多件，朱砂工艺品10000余件，包含朱砂原石、朱砂晶体宝石、鸡血石、朱砂石雕作品，朱砂工艺品、朱砂字画、摆件，朱砂艺术品及朱砂粉和颜料等产品展示、销售为一体的朱砂陈列馆，不断完善和挖掘万山朱砂文化精髓，努力做好朱砂藏品的收集，保存，收藏和展示，积极维护和传播万山朱砂开采的历史、文化成就，向社会公众介绍、呈现万山朱砂的特征、价值和应用。', buyer: '杨林 17812252135', images: ['img/zhusha1.jpg', 'img/zhusha2.jpg', 'img/zhusha3.jpg'] },
+                { name: '天赐丹朱', contact: '董总 136****0010', mainBusiness: '吊坠、隔珠款式很多，设计款手串、项链、摆件', detail: '联系采销获取', buyer: '杨林 17812252135', images: ['img/zhusha4.jpg', 'img/zhusha5.jpg', 'img/zhusha6.jpg'] },
+                { name: '赤丹朱砂', contact: '杨辉 151****1755', mainBusiness: '全品类，手串、吊坠、摆件、原石等，摆件样式非常多样，有自创款；工艺更加精致一些', detail: '店铺不让拍照，合作后才给商品款式和报价表，微信号：chi****sha1', buyer: '杨林 17812252135', images: null },
+                { name: '梵森朱砂', contact: '梵森朱砂老板 191****9237', mainBusiness: '全品类，手串、吊坠居多，也有摆件', detail: '联系采销获取', buyer: '杨林 17812252135', images: ['img/zhusha7.jpg', 'img/zhusha8.jpg', 'img/zhusha9.jpg'] },
+                { name: '万嘉福朱砂饰品', contact: '万嘉福朱砂饰品老板 微信号：wan****sha', mainBusiness: '原石、原矿类商品，如朱砂摆件、水晶球、原石、原矿类吊坠、手串、雕刻件', detail: '价格方面原石类需看成色', buyer: '杨林 17812252135', images: ['img/zhusha10.jpg', 'img/zhusha11.jpg', 'img/zhusha12.jpg'] }
+            ],
+            '水晶': [
+                { name: '森灵有约', contact: '周到', mainBusiness: '水晶手串工厂源头货源；设计雕刻水晶吊坠；各种水晶创意摆件、用品等，如水晶球，水晶树，水晶球，水晶杯等；还有水晶疗愈，碎石文创，矿标系列等；还可以提供水晶单珠', detail: '主要是供货商的模式，目前跨境电商供货比较多，有自己的设计能力，已经开始布局各渠道电商，可塘珠宝市场D馆二楼矿标水晶树店铺DF2284–2317,跨境店铺DF2095–2106', buyer: '杨林 17812252135', images: null },
+                { name: '涵杰水晶（溪芮）', contact: '小刚 微信号：han****ing', mainBusiness: '各种水晶原创手串、红绳等', detail: '主要做各大寺庙、文创渠道供货，自运营能力比较弱，线上主要做阿里巴巴；老板为人靠谱，东海水晶城2号馆四楼C区139号', buyer: '杨林 17812252135', images: null },
+                { name: '绿侬珠宝', contact: '卢经理 189****193', mainBusiness: '单珠、各种材质水晶手串，可diy定制', detail: '部分材质单珠子自己制作；目前为抖音供货低价水晶；老板为人比较靠谱，也有高品质商品，仓库在河北石家庄，公司/工厂在可塘', buyer: '杨林 17812252135', images: null },
+                { name: '水晶树厂商', contact: '李总 微信号：life****616', mainBusiness: '水晶球摆件、水晶树摆件等', detail: '有自己的水晶制作工厂，属于源头批发，不做线上，东海县', buyer: '杨林 17812252135', images: null },
+                { name: '双喜水晶批发', contact: 'YTL**** 151****5369', mainBusiness: '水晶手串，价格几十起，品类丰富', detail: '地址：广东可塘珠宝交易市场A馆对面双喜水晶批发', buyer: '待分配', images: null }
+            ],
+            '南红及玛瑙': [
+                { name: '南红供应商', contact: '刘总 liu****72236', mainBusiness: '南红手串、凉山为主', detail: '可塘批发商、有工厂', buyer: '杨林 17812252135', images: null }
+            ],
+            '绿松石': [
+                { name: '胜典原矿绿松', contact: '杜思坪 183****5516', mainBusiness: '原矿绿松石', detail: '商家需要买家线下挑货，一般在展会上挑货，工厂地址在湖北十堰，开不了发票', buyer: '待分配', images: null },
+                { name: '老唐绿松石', contact: '老唐绿松石老板 155****3315 微信号：LTLSAA', mainBusiness: '湖北十堰竹山源头工厂', detail: '源头工厂直供', buyer: '待分配', images: ['img/laotang1.png', 'img/laotang2.png', 'img/laotang3.png'] }
+            ],
+            '彩宝包装及配件': [
+                { name: '奥鑫福金银文创', contact: '赖少雄 177****3030', mainBusiness: '比较有设计感的文创，可以做小克重的各种礼物', detail: '很适合文创商家去做，小程序：银与文创', buyer: '待分配', images: null },
+                { name: '爱鑫隆银', contact: '俞琴红 136****7471', mainBusiness: '无工厂，有现货，对接很多银饰工厂，各种款式都可以做', detail: '加微信可看相册', buyer: '待分配', images: null }
+            ],
+            '猴头': [
+                { name: '官庄塬猴头工厂仓储供应链', contact: '黑黑 196****8001', mainBusiness: '设计款猴头', detail: '各大头部商家的供货商，可以实时抓住小红书、抖音设计款爆款趋势，商品价格合理。设计搭配款可重点合作沟通。加微信，朋友圈可看商品款式', buyer: '杨林 17812252135', images: ['img/houtou1.jpg', 'img/houtou2.jpg', 'img/houtou3.jpg'] },
+                { name: '小曲猴头加工厂', contact: '小曲猴头加工厂老板 135****4334', mainBusiness: '优势老型、直切', detail: '价格实惠，价格可再谈，实力工厂，基础全品9+猴头产品可以26＋的价格，正常30批发价。工厂优势主做老型直切。加微信，朋友圈可看商品款式', buyer: '杨林 17812252135', images: null },
+                { name: '洛宁庆弟猴头工厂', contact: '洛宁庆弟猴头工厂老板 176****8888', mainBusiness: '低价原皮货盘、微瑕货盘', detail: '价格优势明显，3元微瑕原皮猴头，货源充足', buyer: '杨林 17812252135', images: null }
+            ],
+            '唐卡': [
+                { name: '艺海观唐', contact: '艺海观唐老板 191****7979 微信号：YHGT****', mainBusiness: '只做纯手工的唐卡，佛教唐卡为主，不做批量', detail: '价格有高有低，差异化比较大', buyer: '杨林 17812252135', images: ['img/tangka1.jpg', 'img/tangka2.jpg', 'img/tangka3.jpg'] },
+                { name: '藏式豪杰', contact: '藏式豪杰老板 147****5888', mainBusiness: '藏式手绳、唐卡、擦擦等', detail: '各种手绳、唐卡、擦擦，可批量制作', buyer: '杨林 17812252135', images: ['img/tangka4.png'] }
+            ],
+            '和田玉': [
+                { name: '知镯和田玉工厂店', contact: '知镯和田玉工厂店老板 微信号：shouzhuo857', mainBusiness: '和田玉青海料', detail: '货量大', buyer: '杨林 17812252135', images: ['img/hetianyu1.png', 'img/hetianyu2.png', 'img/hetianyu3.png'] },
+                { name: '碧玉厂家直销', contact: '张朋 135****6062 微信号：wxid_jngirrkgopo22', mainBusiness: '碧玉', detail: '品质较好', buyer: '杨林 17812252135', images: ['img/hetianyu4.png', 'img/hetianyu5.png', 'img/hetianyu6.png'] },
+                { name: '舒媛美玉', contact: '舒媛美玉老板 155****0056 微信号：QL1708158', mainBusiness: '和田玉手镯，青海料居多，一物一证', detail: '地址：河南石佛寺中心广场白玉C区505005', buyer: '杨林 17812252135', images: ['img/hetianyu7.png', 'img/hetianyu8.png', 'img/hetianyu9.png'] }
+            ],
+            '合香珠': [
+                { name: '杭州六传方堂中医药有限公司', contact: '伯约 156****2105 微信号：qu_qujie', mainBusiness: '合香珠', detail: '实力比较强，供应链优势大，品质有保障，联合浙江省中医院以及佐力药企正在进行合香珠标准制定，品质有保障，强推！', buyer: '杨林 17812252135', images: null }
+            ]
+        };
+        
+        function renderSuppliers() {
+            const data = supplierData[currentCategory] || [];
+            if (data.length === 0) {
+                document.getElementById('supplier-list').innerHTML = `
+                    <div class="col-span-full text-center py-12 text-gray-400">
+                        该品类暂无供应商数据，待更新
+                    </div>`;
+                return;
+            }
+            document.getElementById('supplier-list').innerHTML = data.map(s => `
+                <div class="bg-white rounded-xl shadow-sm card-hover transition-all border border-gray-100 overflow-hidden">
+                    ${s.images ? `
+                    <div class="grid grid-cols-3 gap-1 p-3 bg-gray-50">
+                        ${s.images.map((img, i) => `<div class="aspect-square rounded-lg overflow-hidden cursor-pointer hover:opacity-90 transition-opacity" onclick="openLightbox('${s.name}', ${i})"><img src="${img}" class="w-full h-full object-cover" alt="${s.name}"></div>`).join('')}
+                    </div>` : ''}
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="font-bold text-xl text-gray-800">${s.name}</h3>
+                            <span class="text-xs bg-[#c81623]/10 text-[#c81623] px-3 py-1 rounded-full font-medium">${currentCategory}</span>
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-start"><span class="text-gray-500 w-20 shrink-0">联系人：</span><span class="text-gray-800 font-medium">${s.contact}</span></div>
+                            <div class="flex items-start"><span class="text-gray-500 w-20 shrink-0">主营：</span><span class="text-gray-800">${s.mainBusiness}</span></div>
+                            <div class="flex items-start"><span class="text-gray-500 w-20 shrink-0">详细介绍：</span><span class="text-gray-600 leading-relaxed">${s.detail}</span></div>
+                            <div class="flex items-center mt-4 pt-4 border-t border-gray-100">
+                                <span class="text-gray-500 w-20 shrink-0">对接采销：</span>
+                                <span class="bg-[#c81623] text-white px-4 py-1.5 rounded-full text-sm font-medium">${s.buyer}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function renderServices() {
+            document.getElementById('service-list').innerHTML = `
+                <div class="bg-white rounded-xl p-6 shadow-sm card-hover transition-all border border-gray-100">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="font-bold text-lg text-gray-800">【待更新】示例服务商</h3>
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">${currentProvince}</span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex"><span class="text-gray-500 w-20">联系人：</span><span class="text-gray-800">待更新</span></div>
+                        <div class="flex"><span class="text-gray-500 w-20">提供服务：</span><span class="text-gray-800">店铺运营、推广</span></div>
+                        <div class="flex"><span class="text-gray-500 w-20">详细介绍：</span><span class="text-gray-800">该位置待更新真实服务商信息</span></div>
+                        <div class="flex"><span class="text-gray-500 w-20">对接采销：</span><span class="text-[#c81623] font-medium">待分配</span></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-sm card-hover transition-all border border-gray-100">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="font-bold text-lg text-gray-800">【待更新】示例服务商</h3>
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">${currentProvince}</span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex"><span class="text-gray-500 w-20">联系人：</span><span class="text-gray-800">待更新</span></div>
+                        <div class="flex"><span class="text-gray-500 w-20">提供服务：</span><span class="text-gray-800">视觉设计、客服</span></div>
+                        <div class="flex"><span class="text-gray-500 w-20">详细介绍：</span><span class="text-gray-800">该位置待更新真实服务商信息</span></div>
+                        <div class="flex"><span class="text-gray-500 w-20">对接采销：</span><span class="text-[#c81623] font-medium">待分配</span></div>
+                    </div>
+                </div>`;
+        }
+        
+        // 图片灯箱
+        function openLightbox(supplierName, imgIndex) {
+            const s = supplierData[currentCategory].find(x => x.name === supplierName);
+            if (!s || !s.images) return;
+            
+            const lightbox = document.createElement('div');
+            lightbox.id = 'lightbox';
+            lightbox.className = 'fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4';
+            lightbox.innerHTML = `
+                <div class="relative max-w-4xl max-h-[90vh]">
+                    <img src="${s.images[imgIndex]}" class="max-w-full max-h-[85vh] object-contain rounded-lg">
+                    <button onclick="closeLightbox()" class="absolute -top-12 right-0 text-white text-3xl hover:text-gray-300">&times;</button>
+                    <div class="absolute bottom-4 left-0 right-0 text-center text-white text-sm">${imgIndex + 1} / ${s.images.length}</div>
+                </div>
+            `;
+            lightbox.onclick = (e) => { if (e.target === lightbox) closeLightbox(); };
+            document.body.appendChild(lightbox);
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeLightbox() {
+            const lb = document.getElementById('lightbox');
+            if (lb) { lb.remove(); document.body.style.overflow = ''; }
+        }
+    </script>
+</body>
+</html>
